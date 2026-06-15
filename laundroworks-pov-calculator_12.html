@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laundroworks · Business Impact Calculator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%233790F4' fill-rule='evenodd' d='M50 8l7 9 11-3 3 11 11 4-4 11 8 9-8 9 4 11-11 4-3 11-11-3-7 9-7-9-11 3-3-11-11-4 4-11-8-9 8-9-4-11 11-4 3-11 11 3z M50 34a16 16 0 100 32 16 16 0 000-32z'/%3E%3Cpath fill='%23EECB3C' d='M78 14l4 5 6-2 2 6 6 2-2 6 4 5-4 5 2 6-6 2-2 6-6-2-4 5-4-5-6 2-2-6-6-2 2-6-4-5 4-5-2-6 6-2 2-6 6 2z'/%3E%3Ccircle cx='84' cy='30' r='7' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lw-yellow:#EECB3C;
+    --lw-yellow-deep:#D9B423;
+    --cents-blue:#3790F4;
+    --cobalt:#0567D5;
+    --lw-grey:#3D484A;
+    --lw-grey-2:#33403F;
+    --ink:#222B2C;
+    --light-gray:#F1F4FA;
+    --body-gray:#6B6B6B;
+    --line:rgba(61,72,74,.12);
+    --card-shadow:0 1px 2px rgba(61,72,74,.06),0 12px 32px -12px rgba(61,72,74,.18);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Inter",sans-serif;
+    color:var(--ink);
+    background:var(--light-gray);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.num{font-family:"Sora",sans-serif;}
+  .eyebrow{
+    font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--body-gray);
+  }
+
+  /* ---------- BRAND BAR ---------- */
+  .brandbar{
+    position:sticky;top:0;z-index:500;background:#fff;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:12px clamp(16px,4vw,40px);border-bottom:1px solid rgba(61,72,74,.08);
+    box-shadow:0 1px 0 rgba(61,72,74,.03);
+  }
+  .brand-lockup{height:34px;width:auto;display:block}
+  .brand-tag{display:inline-flex;align-items:center;gap:8px;font-family:"Inter";font-size:12px;font-weight:500;
+    color:var(--body-gray);letter-spacing:.02em}
+  .brand-tag .gdot{width:8px;height:8px;border-radius:50%;background:var(--lw-yellow);box-shadow:0 0 0 4px rgba(238,203,60,.2)}
+  @media(max-width:560px){.brand-tag span.txt{display:none}}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;overflow:hidden;
+    background:radial-gradient(120% 140% at 88% -10%,#4a585a 0%,var(--lw-grey) 42%,var(--lw-grey-2) 100%);
+    color:#fff;padding:54px clamp(20px,5vw,64px) 110px;
+  }
+  .hero-deco{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+  .hero-body{position:relative;z-index:2;max-width:760px}
+  .hero h1{
+    font-size:clamp(30px,5vw,52px);font-weight:800;line-height:1.05;letter-spacing:-.02em;
+  }
+  .hero h1 em{font-style:italic;color:var(--lw-yellow)}
+  .hero p.sub{margin-top:18px;font-size:clamp(15px,2vw,18px);font-weight:300;color:rgba(255,255,255,.82);max-width:600px}
+  .hero .pill{
+    display:inline-flex;align-items:center;gap:8px;margin-top:26px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+    padding:8px 16px;border-radius:100px;font-size:13px;color:#fff;backdrop-filter:blur(6px);
+  }
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:#34C759;
+    animation:beacon 1.8s ease-out infinite, livePulse 1.8s ease-in-out infinite}
+  @keyframes beacon{
+    0%{box-shadow:0 0 0 0 rgba(52,199,89,.55)}
+    70%{box-shadow:0 0 0 8px rgba(52,199,89,0)}
+    100%{box-shadow:0 0 0 0 rgba(52,199,89,0)}
+  }
+  @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.55}}
+  @media(prefers-reduced-motion:reduce){
+    .pill .dot{animation:none;box-shadow:0 0 0 4px rgba(52,199,89,.25)}
+  }
+  .wave{position:absolute;bottom:-1px;left:0;width:100%;height:90px;z-index:1;display:block}
+
+  /* ---------- LAYOUT ---------- */
+  .wrap{max-width:1240px;margin:-70px auto 0;padding:0 clamp(16px,4vw,40px) 80px;position:relative;z-index:5}
+  .grid{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+
+  .card{background:#fff;border-radius:var(--radius);box-shadow:var(--card-shadow);border:1px solid var(--line)}
+
+  /* ---------- CONTROL PANEL ---------- */
+  .panel{position:sticky;top:74px;padding:6px 0 4px;max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain}
+  @media(max-width:980px){.panel{position:static;max-height:none;overflow:visible}}
+  .panel::-webkit-scrollbar{width:8px}
+  .panel::-webkit-scrollbar-thumb{background:rgba(61,72,74,.16);border-radius:8px}
+  .panel::-webkit-scrollbar-track{background:transparent}
+  .panel-head{padding:22px 24px 6px}
+  .panel-head h2{font-size:18px;font-weight:700}
+  .panel-head p{font-size:12.5px;color:var(--body-gray);margin-top:2px}
+  .acc{border-top:1px solid var(--line)}
+  .acc:first-of-type{border-top:1px solid var(--line)}
+  .acc-btn{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:none;border:none;cursor:pointer;padding:16px 24px;font-family:"Sora";
+    font-size:13.5px;font-weight:600;color:var(--ink);text-align:left;
+  }
+  .acc-btn .chev{transition:transform .25s ease;color:var(--body-gray)}
+  .acc.open .acc-btn .chev{transform:rotate(180deg)}
+  .acc-body{display:none;padding:0 24px 22px}
+  .acc.open .acc-body{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+  .field{margin-bottom:18px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:500;color:var(--ink);margin-bottom:8px}
+  .field label .val{font-family:"Sora";font-weight:700;font-size:13.5px;color:var(--cobalt)}
+  .field .hint{font-size:11px;color:var(--body-gray);margin-top:7px;line-height:1.45}
+
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:100px;
+    background:linear-gradient(90deg,var(--cents-blue) var(--p,40%),#e4e9f2 var(--p,40%));outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--cents-blue);box-shadow:0 2px 6px rgba(55,144,244,.35);cursor:pointer;transition:transform .12s}
+  input[type=range]::-webkit-slider-thumb:active{transform:scale(1.18)}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2.5px solid var(--cents-blue);box-shadow:0 2px 6px rgba(55,144,244,.35);cursor:pointer}
+
+  .seg{display:flex;background:var(--light-gray);border-radius:11px;padding:4px;gap:4px}
+  .seg button{flex:1;border:none;background:none;cursor:pointer;font-family:"Inter";font-weight:500;font-size:12.5px;
+    color:var(--body-gray);padding:8px 6px;border-radius:8px;transition:all .18s}
+  .seg button.on{background:#fff;color:var(--cobalt);font-weight:600;box-shadow:0 1px 3px rgba(61,72,74,.14)}
+
+  .num-in{position:relative}
+  .num-in .pre{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--body-gray);font-size:13px;font-weight:500}
+  .num-in input{width:100%;padding:10px 12px 10px 26px;border:1.5px solid #e4e9f2;border-radius:10px;font-family:"Inter";
+    font-size:13.5px;font-weight:500;color:var(--ink);background:#fff;transition:border .15s}
+  .num-in.nopre input{padding-left:12px}
+  .num-in input:focus{outline:none;border-color:var(--cents-blue);box-shadow:0 0 0 3px rgba(55,144,244,.13)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fin-summary{margin-top:4px;background:var(--light-gray);border-radius:12px;padding:14px 16px;font-size:12.5px}
+  .fin-summary .fr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0}
+  .fin-summary .fr .l{color:var(--body-gray)}
+  .fin-summary .fr .v{font-family:"Sora";font-weight:600;color:var(--ink)}
+  .fin-summary .fr.net{border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+  .fin-summary .fr.net .l{color:var(--ink);font-weight:600}
+  .fin-summary .fr.net .v{color:var(--cobalt);font-size:15px;font-weight:800}
+  .fin-summary .note{color:var(--body-gray);margin-top:8px;line-height:1.45;font-size:11.5px}
+  .reset{margin:8px 24px 18px;width:calc(100% - 48px);background:none;border:1px solid var(--line);color:var(--body-gray);
+    border-radius:10px;padding:10px;font-family:"Inter";font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s}
+  .reset:hover{border-color:var(--cents-blue);color:var(--cobalt)}
+
+  /* ---------- RESULTS ---------- */
+  .results{display:flex;flex-direction:column;gap:24px}
+  .view-sep{display:flex;align-items:center;gap:16px;margin:8px 2px}
+  .view-sep::before,.view-sep::after{content:"";flex:1;height:1px;background:var(--line)}
+  .view-sep span{font-family:"Sora";font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--body-gray)}
+  #viewDaily,#viewEV{display:flex;flex-direction:column;gap:24px}
+  .ev-ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:22px}
+  @media(max-width:680px){.ev-ctrl-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+  .ev-metrics .metric .num{font-size:clamp(20px,2.4vw,28px)}
+
+  /* ---------- grand total hurrah ---------- */
+  .hurrah{position:relative;overflow:hidden;border:none;
+    background:radial-gradient(120% 160% at 88% -20%,#4a585a 0%,var(--lw-grey) 45%,var(--lw-grey-2) 100%);
+    color:#fff;padding:34px clamp(22px,4vw,42px)}
+  .hurrah-deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .hurrah-inner{position:relative;z-index:2}
+  .hurrah-eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--lw-yellow)}
+  .hurrah-title{font-family:"Sora";font-size:clamp(20px,2.6vw,26px);font-weight:800;margin-top:8px;letter-spacing:-.01em}
+  .hurrah-eq{display:flex;align-items:stretch;gap:14px;margin-top:24px;flex-wrap:wrap}
+  .hurrah-part{flex:1 1 200px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    border-radius:16px;padding:18px 20px;backdrop-filter:blur(4px)}
+  .hurrah-part.total{background:rgba(238,203,60,.14);border-color:rgba(238,203,60,.4)}
+  .hr-label{font-size:12px;font-weight:600;color:rgba(255,255,255,.7);display:flex;align-items:center;gap:8px}
+  .hr-label .dot{width:9px;height:9px;border-radius:3px;flex:none}
+  .hurrah-part.total .hr-label{color:var(--lw-yellow)}
+  .hr-num{font-family:"Sora";font-weight:800;font-size:clamp(24px,3vw,32px);margin-top:10px;letter-spacing:-.02em;line-height:1}
+  .hr-num.big{font-size:clamp(30px,4vw,44px);color:var(--lw-yellow)}
+  .hr-sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:7px}
+  .hurrah-op{display:flex;align-items:center;justify-content:center;font-family:"Sora";font-weight:700;
+    font-size:26px;color:var(--lw-yellow);flex:0 0 auto;padding:0 2px}
+  @media(max-width:680px){
+    .hurrah-eq{flex-direction:column;gap:10px}
+    .hurrah-op{padding:2px 0}
+  }
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:560px){.metrics{grid-template-columns:repeat(2,1fr)}}
+  .metric{padding:20px 20px 18px;position:relative;overflow:hidden}
+  .metric.hero-metric{grid-column:span 1;background:linear-gradient(150deg,var(--lw-grey) 0%,var(--lw-grey-2) 100%);color:#fff;border:none}
+  .metric.hero-metric .eyebrow{color:rgba(255,255,255,.6)}
+  .metric .eyebrow{margin-bottom:9px}
+  .metric .num{font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--cobalt);transition:color .2s}
+  .metric.hero-metric .num{color:var(--lw-yellow)}
+  .metric .sub{font-size:11.5px;color:var(--body-gray);margin-top:7px}
+  .metric .sub.roi{font-family:"Sora";font-weight:600;font-size:12px;color:var(--cobalt)}
+  .metric .sub.roi.neg{color:var(--lw-grey)}
+  .metric.hero-metric .sub{color:rgba(255,255,255,.62)}
+  .metric .spark{position:absolute;right:-6px;bottom:-6px;width:60px;height:60px;border-radius:50%;
+    background:radial-gradient(circle at 40% 40%,rgba(238,203,60,.22),transparent 70%);pointer-events:none}
+
+  .section-pad{padding:24px 26px}
+  .section-pad h2{font-size:17px;font-weight:700;display:flex;align-items:center;gap:9px}
+  .section-pad h2 .tag{font-size:11px;font-weight:500;color:var(--body-gray);font-family:"Inter"}
+  .chart-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .leg-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:100px;
+    padding:5px 11px;font-size:11.5px;font-weight:500;color:var(--ink);cursor:pointer;background:#fff;
+    transition:all .15s;user-select:none}
+  .leg-chip:hover{border-color:#c7ccd6}
+  .leg-chip i{width:11px;height:11px;border-radius:3px;flex:none}
+  .leg-chip.off{opacity:.45}
+  .leg-chip.off i{background:#c7ccd6!important}
+  .horizon{display:flex;align-items:center;gap:14px;margin:16px 0 2px}
+  .horizon .hz-label{font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
+  .horizon input[type=range]{flex:1;max-width:320px}
+  .horizon .hz-val{font-family:"Sora";font-weight:700;font-size:13px;color:var(--cobalt);white-space:nowrap;min-width:64px;text-align:right}
+  .chart-box{position:relative;margin-top:14px}
+  svg.chart{width:100%;height:auto;display:block;overflow:visible}
+  .chart-caption{margin-top:16px;font-size:13.5px;color:var(--lw-grey);background:var(--light-gray);
+    border-radius:12px;padding:13px 16px;line-height:1.55}
+  .chart-caption b{font-family:"Sora";font-weight:700;color:var(--cobalt)}
+  .tip{position:absolute;pointer-events:none;background:var(--lw-grey);color:#fff;border-radius:11px;padding:10px 13px;
+    font-size:12px;opacity:0;transform:translate(-50%,0);transition:opacity .12s;white-space:nowrap;z-index:9;
+    box-shadow:0 8px 22px rgba(61,72,74,.32)}
+  .tip .m{display:block;font-size:10px;color:rgba(255,255,255,.55);font-weight:500;margin-bottom:5px}
+  .tip .tl{display:flex;justify-content:space-between;gap:18px;align-items:center;margin-top:3px}
+  .tip .tl span{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.82)}
+  .tip .tl i{width:9px;height:9px;border-radius:2px;flex:none}
+  .tip .tl b{font-family:"Sora";font-weight:700}
+  .tip .tl b em{font-style:normal;color:var(--lw-yellow);font-weight:600;font-size:11px;margin-left:3px}
+
+  /* breakdown */
+  .bd-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .bd-row:last-of-type{border-bottom:none}
+  .bd-row .lbl{font-weight:500}
+  .bd-row .desc{font-size:11.5px;color:var(--body-gray);font-weight:400}
+  .bd-row .amt{font-family:"Sora";font-weight:600;color:var(--ink)}
+  .bd-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:16px 18px;
+    background:var(--light-gray);border-radius:12px}
+  .bd-total .lbl{font-family:"Sora";font-weight:700;font-size:14px}
+  .bd-total .amt{font-family:"Sora";font-weight:800;font-size:20px;color:var(--cobalt)}
+
+  /* story */
+  .story{background:linear-gradient(135deg,#fff 0%,#fbfbf4 100%)}
+  .story ul{list-style:none;display:grid;gap:14px;margin-top:16px}
+  .story li{display:flex;gap:13px;font-size:13.5px;color:#3a4445;line-height:1.55}
+  .story li .ic{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(238,203,60,.22);color:var(--lw-yellow-deep);
+    display:grid;place-items:center;font-weight:700;font-family:"Sora";font-size:13px;margin-top:1px}
+
+  /* table */
+  .tbl-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;width:100%;background:none;border:none;
+    font-family:"Sora";font-size:17px;font-weight:700;color:var(--ink);padding:0;text-align:left}
+  .tbl-toggle .chev{margin-left:auto;color:var(--body-gray);transition:transform .25s}
+  .tbl-toggle.open .chev{transform:rotate(180deg)}
+  .tbl-wrap{display:none;margin-top:18px;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+  .tbl-wrap.open{display:block}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  thead th{position:sticky;top:0;background:var(--lw-grey);color:#fff;font-family:"Inter";font-weight:500;
+    text-align:right;padding:10px 12px;white-space:nowrap;font-size:11px}
+  thead th:first-child,thead th:nth-child(2){text-align:left}
+  tbody td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  tbody td:first-child,tbody td:nth-child(2){text-align:left;font-weight:500}
+  tbody tr:nth-child(even){background:#fafbfd}
+  tbody tr.milestone{background:rgba(238,203,60,.12)}
+  tbody tr.payback td{box-shadow:inset 0 -2px 0 var(--cents-blue)}
+  .phase-tag{font-size:10px;padding:2px 7px;border-radius:20px;background:var(--light-gray);color:var(--body-gray)}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:11px 18px;font-family:"Inter";
+    font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+  .btn-pri{background:var(--cents-blue);color:#fff;box-shadow:0 4px 12px rgba(55,144,244,.3)}
+  .btn-pri:hover{background:var(--cobalt)}
+  .footer{text-align:center;color:var(--body-gray);font-size:11.5px;padding:34px 20px 8px;line-height:1.7}
+  .footer b{color:var(--lw-grey)}
+  .foot-logo{display:inline-block;background:#fff;border-radius:14px;padding:14px 22px;margin-bottom:16px;
+    box-shadow:0 1px 2px rgba(61,72,74,.05),0 10px 26px -14px rgba(61,72,74,.25)}
+  .foot-logo img{height:38px;width:auto;display:block}
+
+  /* ---------- WELCOME MODAL ---------- */
+  .overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(33,43,44,.55);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:ov .35s ease}
+  .overlay.hidden{display:none}
+  @keyframes ov{from{opacity:0}to{opacity:1}}
+  .modal{position:relative;width:100%;max-width:466px;background:#fff;border-radius:24px;overflow:hidden;
+    box-shadow:0 30px 80px -20px rgba(33,43,44,.55);animation:md .4s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes md{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:26px 30px 0}
+  .m-lockup{height:30px;width:auto;display:block}
+  .m-badge{flex:none;width:54px;height:54px;border-radius:15px;background:var(--light-gray);display:grid;place-items:center}
+  .m-badge svg{width:36px;height:36px;display:block}
+  .modal-intro{padding:20px 30px 20px}
+  .modal-intro .eyebrow{color:var(--cents-blue)}
+  .modal-intro h2{font-family:"Sora";font-size:24px;font-weight:800;line-height:1.16;color:var(--lw-grey);
+    letter-spacing:-.01em;margin-top:10px;max-width:90%}
+  .modal-intro h2 .hl{color:var(--cobalt)}
+  .modal-intro p{font-size:13.5px;color:var(--body-gray);margin-top:11px;max-width:360px}
+  .brand-rule{height:3px;margin:0 30px;border-radius:3px;background:linear-gradient(90deg,var(--lw-yellow) 0%,var(--cents-blue) 70%)}
+  .modal-body{padding:26px 30px 28px}
+  .m-field{margin-bottom:22px}
+  .m-field label{display:block;font-family:"Sora";font-size:14px;font-weight:600;color:var(--ink);margin-bottom:9px}
+  .m-field .num-in input{padding:14px 14px 14px 30px;font-size:17px;font-family:"Sora";font-weight:700;border-radius:12px}
+  .m-field .num-in.nopre input{padding-left:14px}
+  .m-field .num-in .pre{font-size:16px;font-weight:600}
+  .m-field .hint{font-size:11.5px;color:var(--body-gray);margin-top:8px}
+  .m-btn{width:100%;justify-content:center;font-size:15px;padding:15px;border-radius:13px;margin-top:4px}
+  .m-skip{display:block;width:100%;text-align:center;background:none;border:none;color:var(--body-gray);
+    font-family:"Inter";font-size:12.5px;cursor:pointer;margin-top:14px;padding:4px}
+  .m-skip:hover{color:var(--cobalt);text-decoration:underline}
+
+  @media print{
+    .panel,.toolbar,.tbl-toggle .chev,.reset,.overlay{display:none!important}
+    .hero{padding-bottom:60px}
+    .wrap{margin-top:-40px}
+    .grid{grid-template-columns:1fr}
+    body{background:#fff}
+    .tbl-wrap{display:block!important;max-height:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="modal-head">
+      <img class="m-lockup" id="modalLogo" alt="cents Laundroworks — Powered by cents">
+      <span class="m-badge"><svg id="modalGear" viewBox="0 0 60 60" aria-hidden="true"></svg></span>
+    </div>
+    <div class="modal-intro">
+      <div class="eyebrow">Business Impact Calculator</div>
+      <h2 id="m-title">Two quick questions to <span class="hl">build your numbers</span></h2>
+      <p>Tell us about your store and we'll model what modernizing payments is worth — instantly.</p>
+    </div>
+    <div class="brand-rule"></div>
+    <div class="modal-body">
+      <div class="m-field">
+        <label for="q_rev">What's your current monthly self-service revenue?</label>
+        <div class="num-in"><span class="pre">$</span><input type="text" id="q_rev" value="25,000" inputmode="numeric" autocomplete="off"></div>
+        <div class="hint">Today's gross self-serve revenue, before any changes.</div>
+      </div>
+      <div class="m-field">
+        <label for="q_mach">How many machines do you have?</label>
+        <div class="num-in nopre"><input type="number" id="q_mach" value="50" min="0" step="1" inputmode="numeric"></div>
+        <div class="hint">Each machine gets a card reader.</div>
+      </div>
+      <button class="btn btn-pri m-btn" id="q_go">Show me the numbers →</button>
+      <button class="m-skip" id="q_skip">Skip — explore with sample numbers</button>
+    </div>
+  </div>
+</div>
+
+<div class="brandbar">
+  <img class="brand-lockup" id="brandLogo" alt="cents Laundroworks — Powered by cents">
+  <span class="brand-tag"><span class="gdot"></span><span class="txt">Business Impact Calculator</span></span>
+</div>
+
+<header class="hero">
+  <svg class="hero-deco" id="heroDeco" viewBox="0 0 1440 460" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"></svg>
+  <div class="hero-body">
+    <div class="eyebrow" style="color:rgba(255,255,255,.55)">Laundroworks Payment System · powered by Cents</div>
+    <h1>What is staying the same <em>costing you?</em></h1>
+    <p class="sub">Model ten years of cash flow from modernizing payments — revenue lift, compounding price increases, card economics, and processing costs, month by month.</p>
+    <span class="pill"><span class="dot"></span><span>Live model · adjust any assumption to see it update</span></span>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,48 C260,90 520,4 760,32 C980,58 1200,92 1440,40 L1440,90 L0,90 Z" fill="#F1F4FA"></path>
+  </svg>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+
+    <!-- CONTROLS -->
+    <aside class="card panel">
+      <div class="panel-head">
+        <h2>Your assumptions</h2>
+        <p>Everything below recalculates the model instantly.</p>
+      </div>
+
+      <div class="acc open" data-acc>
+        <button class="acc-btn">Your store<span class="chev">▾</span></button>
+        <div class="acc-body">
+          <div class="field">
+            <label>Current monthly revenue <span class="val" id="v_rev">$25,000</span></label>
+            <input type="range" id="rev" min="2000" max="120000" step="500" value="25000">
+            <div class="hint">Today's gross monthly revenue before any changes.</div>
+          </div>
+          <div class="field">
+            <label>Revenue lift scenario</label>
+            <div class="seg" id="lift">
+              <button data-v="Conservative">Conservative</button>
+              <button data-v="Typical" class="on">Typical</button>
+              <button data-v="Aggressive">Aggressive</button>
+            </div>
+            <div class="hint" id="lift_hint">Typical = +15% lift from price flexibility, loyalty, and less friction.</div>
+          </div>
+          <div class="field">
+            <label>Annual price increase <span class="val" id="v_pi">3%</span></label>
+            <input type="range" id="pi" min="0" max="20" step="1" value="3">
+            <div class="hint">Compounds every 12 months, starting in month 12.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc" data-acc>
+        <button class="acc-btn">Investment<span class="chev">▾</span></button>
+        <div class="acc-body">
+          <div class="field">
+            <label>Kiosks (Value Add Centers)</label>
+            <div class="two">
+              <div class="num-in nopre"><input type="number" id="kq" value="2" min="0" step="1" aria-label="Kiosk quantity"></div>
+              <div class="num-in"><span class="pre">$</span><input type="number" id="kc" value="8825" min="0" step="25" aria-label="Kiosk unit cost"></div>
+            </div>
+            <div class="hint">Quantity × unit cost.</div>
+          </div>
+          <div class="field">
+            <label>Card readers</label>
+            <div class="two">
+              <div class="num-in nopre"><input type="number" id="rq" value="50" min="0" step="1" aria-label="Reader quantity"></div>
+              <div class="num-in"><span class="pre">$</span><input type="number" id="rc" value="305" min="0" step="5" aria-label="Reader unit cost"></div>
+            </div>
+            <div class="hint">Quantity × unit cost.</div>
+          </div>
+          <div class="field">
+            <label>Installation (one-time)</label>
+            <div class="num-in"><span class="pre">$</span><input type="number" id="inst" value="2500" min="0" step="50"></div>
+          </div>
+          <div class="field">
+            <label>Software fee (monthly)</label>
+            <div class="num-in"><span class="pre">$</span><input type="number" id="sw" value="89" min="0" step="1"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc" data-acc>
+        <button class="acc-btn">Payments &amp; cards<span class="chev">▾</span></button>
+        <div class="acc-body">
+          <div class="field">
+            <label>Card share of revenue <span class="val" id="v_cs">50%</span></label>
+            <input type="range" id="cs" min="0" max="100" step="5" value="50">
+            <div class="hint">Remainder is cash, which carries no processing fee.</div>
+          </div>
+          <div class="field">
+            <label>Processing fee rate <span class="val" id="v_pf">4.0%</span></label>
+            <input type="range" id="pf" min="0" max="6" step="0.1" value="4">
+            <div class="hint">Applied to credit/debit volume only.</div>
+          </div>
+          <div class="field">
+            <label>Surcharge pass-through</label>
+            <div class="seg" id="sur">
+              <button data-v="0">0%</button>
+              <button data-v="25">25%</button>
+              <button data-v="50">50%</button>
+              <button data-v="100" class="on">100%</button>
+            </div>
+            <div class="hint">Share of processing cost recovered from customers.</div>
+          </div>
+          <div class="field">
+            <label>Card cost (per card dispensed)</label>
+            <div class="num-in"><span class="pre">$</span><input type="number" id="cc" value="1" min="0" step="0.25"></div>
+          </div>
+          <div class="field">
+            <label>Card fee charged to customer</label>
+            <div class="seg" id="cf">
+              <button data-v="0">$0</button>
+              <button data-v="1" class="on">$1</button>
+              <button data-v="2">$2</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc" data-acc>
+        <button class="acc-btn">Card adoption ramp<span class="chev">▾</span></button>
+        <div class="acc-body">
+          <p class="hint" style="margin:0 0 16px">Revenue per card rises as customers reuse cards — higher means more loyalty and fewer new cards dispensed.</p>
+          <div class="field"><label>Initial conversion · mo 1–2 <span class="val" id="v_r1">$75</span></label><input type="range" id="r1" min="25" max="400" step="5" value="75"></div>
+          <div class="field"><label>Early stabilization · mo 3–6 <span class="val" id="v_r2">$150</span></label><input type="range" id="r2" min="25" max="400" step="5" value="150"></div>
+          <div class="field"><label>Mature adoption · mo 7–12 <span class="val" id="v_r3">$200</span></label><input type="range" id="r3" min="25" max="400" step="5" value="200"></div>
+          <div class="field"><label>Mature store · mo 13+ <span class="val" id="v_r4">$260</span></label><input type="range" id="r4" min="25" max="400" step="5" value="260"></div>
+        </div>
+      </div>
+
+      <div class="acc" data-acc>
+        <button class="acc-btn">Finance &amp; opportunities<span class="chev">▾</span></button>
+        <div class="acc-body">
+          <div class="field">
+            <label>Purchase method</label>
+            <div class="seg" id="purchase">
+              <button data-v="cash" class="on">Buy outright</button>
+              <button data-v="finance">Finance</button>
+            </div>
+            <div class="hint">No cash up front? Finance it — the monthly cash flow it unlocks can comfortably outrun the payment.</div>
+          </div>
+          <div id="finFields" hidden>
+            <div class="field">
+              <label>Interest rate (APR) <span class="val" id="v_apr">7%</span></label>
+              <input type="range" id="apr" min="0" max="15" step="0.5" value="7">
+            </div>
+            <div class="field">
+              <label>Term</label>
+              <div class="seg" id="term">
+                <button data-v="24">24 mo</button>
+                <button data-v="36">36 mo</button>
+                <button data-v="48">48 mo</button>
+                <button data-v="60" class="on">60 mo</button>
+              </div>
+            </div>
+            <div class="fin-summary" id="finSummary"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="reset" id="reset">↺ Reset to baseline</button>
+    </aside>
+
+    <!-- RESULTS -->
+    <main class="results">
+
+      <div id="viewDaily">
+      <section class="metrics">
+        <div class="card metric hero-metric">
+          <div class="spark"></div>
+          <div class="eyebrow" id="m_pay_label">Payback period</div>
+          <div class="num" id="m_pay">10 mo</div>
+          <div class="sub" id="m_pay_sub">Until cumulative cash flow turns positive</div>
+        </div>
+        <div class="card metric">
+          <div class="eyebrow">Year 1 net gain</div>
+          <div class="num" id="m_y1">$8,644</div>
+          <div class="sub roi" id="m_y1_sub">+24% return on investment</div>
+        </div>
+        <div class="card metric">
+          <div class="eyebrow">Year 3 net gain</div>
+          <div class="num" id="m_y3">$100,834</div>
+          <div class="sub roi" id="m_y3_sub">+285% return on investment</div>
+        </div>
+        <div class="card metric">
+          <div class="eyebrow">Year 5 net gain</div>
+          <div class="num" id="m_y5">$198,768</div>
+          <div class="sub roi" id="m_y5_sub">+561% return on investment</div>
+        </div>
+        <div class="card metric">
+          <div class="eyebrow">Year 10 net gain</div>
+          <div class="num" id="m_y10">$471,084</div>
+          <div class="sub roi" id="m_y10_sub">+1,331% return on investment</div>
+        </div>
+        <div class="card metric">
+          <div class="eyebrow">Total investment</div>
+          <div class="num" id="m_inv">$35,400</div>
+          <div class="sub">One-time, upfront</div>
+        </div>
+      </section>
+
+      <section class="card section-pad">
+        <div class="chart-head">
+          <h2>Cumulative net gain <span class="tag" id="chartTag">· 10 years</span></h2>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="horizon">
+          <span class="hz-label">Time horizon</span>
+          <input type="range" id="hz" min="1" max="10" step="1" value="10">
+          <span class="hz-val" id="hzVal">10 years</span>
+        </div>
+        <div class="chart-box">
+          <svg class="chart" id="chart" viewBox="0 0 820 360" preserveAspectRatio="none"></svg>
+          <div class="tip" id="tip"></div>
+        </div>
+        <p class="chart-caption" id="chartCaption"></p>
+      </section>
+
+      <section class="card section-pad">
+        <h2>Investment breakdown</h2>
+        <div id="breakdown" style="margin-top:14px"></div>
+      </section>
+
+      <section class="card section-pad story">
+        <h2>The story behind the numbers</h2>
+        <ul>
+          <li><span class="ic">1</span><span>Modernizing payments unlocks revenue lift from price flexibility, customer loyalty, and reduced friction.</span></li>
+          <li><span class="ic">2</span><span>Cash handling shrinks while card share grows, and surcharge pass-through offsets processing costs.</span></li>
+          <li><span class="ic">3</span><span>Card dispense costs decline naturally as customers reuse cards — proof your ecosystem is maturing.</span></li>
+          <li><span class="ic">4</span><span>Annual price increases compound, giving operators a durable hedge against staying flat.</span></li>
+          <li><span class="ic">5</span><span>The cost of staying the same is the gap between today's revenue and everything modeled above.</span></li>
+        </ul>
+      </section>
+
+      <section class="card section-pad">
+        <button class="tbl-toggle" id="tblToggle">Month-by-month detail<span class="chev">▾</span></button>
+        <div class="tbl-wrap" id="tblWrap">
+          <table>
+            <thead id="tblHead"></thead>
+            <tbody id="tblBody"></tbody>
+          </table>
+        </div>
+      </section>
+      </div><!-- /viewDaily -->
+
+      <div class="view-sep"><span>Enterprise value</span></div>
+
+      <div id="viewEV">
+        <section class="card section-pad ev-controls">
+          <h2>Your business as an asset <span class="tag">· valued on EBITDA</span></h2>
+          <p class="hint" style="margin:6px 0 18px">Laundromats sell for a multiple of earnings. Grow the earnings and you grow what the business is worth the day you sell it.</p>
+          <div class="ev-ctrl-grid">
+            <div class="field">
+              <label>EBITDA multiple <span class="val" id="v_evmult">5.0×</span></label>
+              <input type="range" id="evmult" min="4" max="6" step="0.1" value="5">
+              <div class="hint">What buyers pay per $1 of annual earnings.</div>
+            </div>
+            <div class="field">
+              <label>Time period <span class="val" id="v_evyears">10 years</span></label>
+              <input type="range" id="evyears" min="1" max="10" step="1" value="10">
+              <div class="hint">How far out to value the business.</div>
+            </div>
+            <div class="field">
+              <label>Operating expenses <span class="val" id="v_evexp">50% of rev</span></label>
+              <div class="num-in"><span class="pre">$</span><input type="text" id="evexp" inputmode="numeric" autocomplete="off" value="150,000"></div>
+              <div class="hint">A fixed cost — doesn't rise with lift-driven revenue.</div>
+            </div>
+            <div class="field">
+              <label>Expense growth <span class="val" id="v_evexpg">3%/yr</span></label>
+              <input type="range" id="evexpg" min="0" max="10" step="0.5" value="3">
+              <div class="hint">Annual cost inflation, subtracted before valuing.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="metrics ev-metrics">
+          <div class="card metric hero-metric">
+            <div class="spark"></div>
+            <div class="eyebrow">Enterprise value from Laundroworks</div>
+            <div class="num" id="ev_lift">$302,380</div>
+            <div class="sub" id="ev_lift_sub">Added to your sale value</div>
+          </div>
+          <div class="card metric">
+            <div class="eyebrow">Business value today</div>
+            <div class="num" id="ev_today">$750,000</div>
+            <div class="sub" id="ev_today_sub">$150,000 EBITDA × 5.0×</div>
+          </div>
+          <div class="card metric">
+            <div class="eyebrow">Business value in 10 yrs</div>
+            <div class="num" id="ev_future">$1,310,320</div>
+            <div class="sub" id="ev_future_sub">With Laundroworks (Typical)</div>
+          </div>
+        </section>
+
+        <section class="card section-pad">
+          <div class="chart-head"><h2>What your business is worth <span class="tag" id="evChartTag">· in 10 years</span></h2>
+            <div class="legend" id="evLegend"></div></div>
+          <div class="chart-box"><svg class="chart" id="evChart" viewBox="0 0 700 360" preserveAspectRatio="none"></svg></div>
+          <p class="chart-caption" id="evCaption"></p>
+        </section>
+
+        <section class="card section-pad">
+          <h2>How the value is built</h2>
+          <div id="evBreakdown" style="margin-top:14px"></div>
+        </section>
+
+        <div class="toolbar">
+          <button class="btn btn-pri" onclick="window.print()">⎙ Save or print this summary</button>
+        </div>
+      </div><!-- /viewEV -->
+
+      <div class="view-sep"><span>The bottom line</span></div>
+
+      <section class="card hurrah">
+        <svg class="hurrah-deco" id="hurrahDeco" viewBox="0 0 1000 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"></svg>
+        <div class="hurrah-inner">
+          <div class="hurrah-eyebrow">Total value created · over <span id="hr_years">10</span> years</div>
+          <h2 class="hurrah-title">What Laundroworks is really worth to you</h2>
+          <div class="hurrah-eq">
+            <div class="hurrah-part">
+              <div class="hr-label"><span class="dot" style="background:var(--cents-blue)"></span>Money in your pocket</div>
+              <div class="hr-num" id="hr_cash">$471,084</div>
+              <div class="hr-sub">Cumulative net cash gain</div>
+            </div>
+            <div class="hurrah-op">+</div>
+            <div class="hurrah-part">
+              <div class="hr-label"><span class="dot" style="background:var(--lw-yellow)"></span>Increased value of your asset</div>
+              <div class="hr-num" id="hr_asset">$302,381</div>
+              <div class="hr-sub">Enterprise value from Laundroworks</div>
+            </div>
+            <div class="hurrah-op">=</div>
+            <div class="hurrah-part total">
+              <div class="hr-label">Total value created</div>
+              <div class="hr-num big" id="hr_total">$773,465</div>
+              <div class="hr-sub" id="hr_total_sub">In your pocket and in your business</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        <div class="foot-logo"><img id="footLogo" alt="cents Laundroworks — Powered by cents"></div>
+        <div><b>Laundroworks</b> — laundry card payment system powered by Cents.<br>
+        Illustrative model for planning purposes. Actual results vary by store.</div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const LIFTS={Conservative:0.10,Typical:0.15,Aggressive:0.20};
+const LIFT_HINT={
+  Conservative:"Conservative = +10% lift. A cautious estimate of upside.",
+  Typical:"Typical = +15% lift from price flexibility, loyalty, and less friction.",
+  Aggressive:"Aggressive = +20% lift. Strong adoption and pricing power."
+};
+const BASE={rev:25000,lift:"Typical",pi:3,kq:2,kc:8825,rq:50,rc:305,inst:2500,sw:89,
+            cs:50,pf:4,sur:100,cc:1,cf:1,r1:75,r2:150,r3:200,r4:260,
+            finance:false,apr:7,term:60};
+let S={...BASE};
+
+// investment outflow for a given month: lump sum if cash, amortized payment if financed
+function pmt(p,apr,n){const r=apr/100/12;return r===0?p/n:p*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);}
+function investOutflow(m,inv){
+  if(S.finance){const pay=pmt(inv,S.apr,S.term);return m<=S.term?pay:0;}
+  return m===1?inv:0;
+}
+// lift phases in: ~2/3 captured fast (card float), ramping to full by month 12
+function liftFactor(m){ return m<=2?0.67 : m>=12?1 : 0.67+0.33*(m-2)/10; }
+
+const $=id=>document.getElementById(id);
+const usd=(n,dec=0)=>"$"+(Math.round(n*(dec?100:1))/(dec?100:1)).toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+const pct=(n,dec=0)=>(n).toFixed(dec)+"%";
+
+function model(){
+  const lift=LIFTS[S.lift], pi=S.pi/100, cs=S.cs/100, pf=S.pf/100, sur=S.sur/100;
+  const totalInv=S.kq*S.kc + S.rq*S.rc + S.inst;
+  const rpcFor=m=> m<=2?S.r1 : m<=6?S.r2 : m<=12?S.r3 : S.r4;
+  const phaseFor=m=> m<=2?"Initial" : m<=6?"Early" : m<=12?"Mature adopt" : "Mature";
+  const rows=[]; let cumCash=0, baseCum=0;
+  for(let m=1;m<=120;m++){
+    const rpc=rpcFor(m);
+    const E=S.rev*Math.pow(1+pi,Math.floor(m/12));   // gross revenue w/ price increases
+    const F=E*lift*liftFactor(m);                     // revenue lift, phasing in
+    const G=E+F;                                      // new revenue
+    const H=G*cs;                                     // card revenue
+    const J=rpc>0?G/rpc:0;                            // cards dispensed
+    const K=J*S.cf;                                   // card fee revenue
+    const L=J*S.cc;                                   // card hardware cost
+    const N=H*pf;                                     // gross processing fees
+    const O=N*sur;                                    // surcharge recovery
+    const P=N-O;                                      // net processing burden
+    const Q=S.sw;                                     // software fee
+    const R=investOutflow(m,totalInv);               // cash lump-sum or financed payment
+    const Sout=P+Q+L;                                 // monthly outflows
+    const T=(E-S.rev)+F+K;                            // monthly inflows (lift)
+    const U=T-Sout;                                   // net monthly gain excl inv
+    const V=U-R;                                      // net cash flow
+    cumCash+=V;
+    baseCum+=(E-S.rev);                 // do-nothing baseline: price increases only
+    rows.push({m,phase:phaseFor(m),E,G,netCard:K-L,P,gain:U,cumCash,lift:cumCash-baseCum});
+  }
+  let payback=0;
+  for(const r of rows){ if(r.lift>=0){payback=r.m;break;} }   // when the system itself pays back
+  return {rows,totalInv,payback,
+    y1:rows[11].lift, y3:rows[35].lift, y5:rows[59].lift, y10:rows[119].lift};
+}
+
+function fmtPay(p){
+  if(p===0) return "120+ mo";
+  if(p<12) return p+" mo";
+  const y=Math.floor(p/12), mo=p%12;
+  return mo? y+"y "+mo+"m" : y+" yr";
+}
+
+/* ---- scenario engines for the comparison chart ---- */
+function runCum(liftPct){            // cumulative net gain (net of investment) for a given lift
+  const pi=S.pi/100,cs=S.cs/100,pf=S.pf/100,sur=S.sur/100;
+  const inv=S.kq*S.kc+S.rq*S.rc+S.inst;
+  const rpc=m=>m<=2?S.r1:m<=6?S.r2:m<=12?S.r3:S.r4;
+  let cum=0;const a=[];
+  for(let m=1;m<=120;m++){
+    const E=S.rev*Math.pow(1+pi,Math.floor(m/12)),F=E*liftPct*liftFactor(m),G=E+F,H=G*cs;
+    const J=rpc(m)>0?G/rpc(m):0,K=J*S.cf,L=J*S.cc,N=H*pf,P=N-N*sur;
+    const R=investOutflow(m,inv),T=(E-S.rev)+F+K,U=T-(P+S.sw+L);
+    cum+=U-R;a.push(cum);
+  }
+  return a;
+}
+function runNothing(){               // do nothing: today's revenue + annual price increases only
+  const pi=S.pi/100;let cum=0;const a=[];
+  for(let m=1;m<=120;m++){cum+=(S.rev*Math.pow(1+pi,Math.floor(m/12))-S.rev);a.push(cum);}
+  return a;
+}
+
+const SC=[
+  {key:"cons", label:"Conservative", color:"#0567D5", lift:0.10},
+  {key:"typ",  label:"Typical",      color:"#3790F4", lift:0.15},
+  {key:"agg",  label:"Aggressive",   color:"#EECB3C", lift:0.20},
+];
+const BASECOLOR="#7C8A8C";
+let SHOW={base:true,cons:true,typ:true,agg:true};
+let HORIZON=10;
+const selKey=()=> S.lift==="Conservative"?"cons" : S.lift==="Aggressive"?"agg" : "typ";
+
+function renderLegend(){
+  const chips=[{key:"base",label:"Price increases",color:BASECOLOR},
+               ...SC.map(s=>({key:s.key,label:s.label,color:s.color}))];
+  $("legend").innerHTML=chips.map(c=>
+    `<span class="leg-chip ${SHOW[c.key]?"":"off"}" data-k="${c.key}"><i style="background:${c.color}"></i>${c.label}</span>`).join("");
+  $("legend").querySelectorAll(".leg-chip").forEach(c=>c.onclick=()=>{
+    const k=c.dataset.k;SHOW[k]=!SHOW[k];
+    if(!SHOW.base && !SC.some(s=>SHOW[s.key])) SHOW[k]=true;   // keep something visible
+    drawChart();
+  });
+}
+
+function drawChart(){
+  const base=runNothing();
+  const tot={cons:runCum(0.10),typ:runCum(0.15),agg:runCum(0.20)};
+  const months=HORIZON*12, last=months-1;
+  const W=820,Hc=360,padL=58,padR=18,padT=26,padB=34, xs=W-padL-padR, ys=Hc-padT-padB;
+  const visSc=SC.filter(s=>SHOW[s.key]);
+  const sk=selKey();
+
+  // y-range from everything visible
+  let mn=0,mx=0;
+  const consider=[]; if(SHOW.base) consider.push(base); visSc.forEach(s=>consider.push(tot[s.key]));
+  if(!consider.length) consider.push(tot[sk]);
+  consider.forEach(arr=>{for(let i=0;i<months;i++){const v=arr[i];if(v<mn)mn=v;if(v>mx)mx=v;}});
+  if(mx===mn)mx=mn+1;
+  const range=mx-mn;
+  const X=i=>padL+(i/last)*xs, Y=v=>padT+(1-(v-mn)/range)*ys, zeroY=Y(0);
+  const lineOf=arr=>{let d="";for(let i=0;i<months;i++)d+=(i?"L":"M")+X(i).toFixed(1)+","+Y(arr[i]).toFixed(1)+" ";return d;};
+
+  // gridlines
+  const step=niceStep(range/4);let gl="";
+  for(let v=Math.ceil(mn/step)*step; v<=mx+1e-6; v+=step){const y=Y(v).toFixed(1);
+    gl+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#eceff5"/>`
+      +`<text x="${padL-10}" y="${+y+4}" text-anchor="end" font-size="10" fill="#9aa3ad" font-family="Inter">${shortUsd(v)}</text>`;}
+  let xl="";
+  for(let yr=0;yr<=HORIZON;yr++){const i=Math.min(yr*12,last);
+    xl+=`<text x="${X(i).toFixed(1)}" y="${Hc-12}" text-anchor="middle" font-size="10" fill="#9aa3ad" font-family="Inter">${yr?("Y"+yr):"0"}</text>`;}
+
+  // stacked fills: price-increase base, then selected lift band on top
+  let fills="";
+  const baseLine=lineOf(base);
+  if(SHOW.base)
+    fills+=`<path d="${baseLine} L ${X(last).toFixed(1)},${zeroY.toFixed(1)} L ${X(0).toFixed(1)},${zeroY.toFixed(1)} Z" fill="${BASECOLOR}" fill-opacity="0.16"/>`;
+  const selColor=SC.find(s=>s.key===sk).color;
+  if(SHOW[sk] && SHOW.base){       // lift band sits between base and the selected total
+    let band="M";
+    for(let i=0;i<months;i++) band+=(i?"L":"")+X(i).toFixed(1)+","+Y(tot[sk][i]).toFixed(1)+" ";
+    for(let i=last;i>=0;i--) band+="L"+X(i).toFixed(1)+","+Y(base[i]).toFixed(1)+" ";
+    fills+=`<path d="${band}Z" fill="${selColor}" fill-opacity="0.18"/>`;
+  }
+
+  // lines: base (dashed), scenario totals (selected emphasized)
+  let paths="";
+  if(SHOW.base) paths+=`<path d="${baseLine}" fill="none" stroke="${BASECOLOR}" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"/>`;
+  visSc.forEach(s=>{const emph=s.key===sk;
+    paths+=`<path d="${lineOf(tot[s.key])}" fill="none" stroke="${s.color}" stroke-width="${emph?3.4:2}" stroke-linejoin="round" stroke-linecap="round" opacity="${emph?1:0.92}"/>`;});
+
+  // payback marker (when the system itself pays back) on the selected line
+  const sel=model();let pay="";
+  if(SHOW[sk] && sel.payback>0 && sel.payback<=months){
+    const px=X(sel.payback-1).toFixed(1), pv=tot[sk][sel.payback-1];
+    pay=`<line x1="${px}" y1="${padT}" x2="${px}" y2="${Hc-padB}" stroke="var(--lw-yellow-deep)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <circle cx="${px}" cy="${Y(pv).toFixed(1)}" r="5" fill="#fff" stroke="var(--lw-yellow-deep)" stroke-width="2.5"/>
+      <text x="${px}" y="${padT-7}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--lw-yellow-deep)" font-family="Sora">Payback · ${fmtPay(sel.payback)}</text>`;
+  }
+
+  $("chart").innerHTML=`${gl}
+    <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W-padR}" y2="${zeroY.toFixed(1)}" stroke="#c7ccd6"/>
+    ${fills}${paths}${pay}${xl}
+    <rect id="hot" x="${padL}" y="${padT}" width="${xs}" height="${ys}" fill="transparent"/>`;
+
+  // hover: base $ + each visible scenario total (with the lift it adds)
+  const svg=$("chart"), tip=$("tip");
+  svg.querySelector("#hot").addEventListener("mousemove",e=>{
+    const r=svg.getBoundingClientRect();
+    let i=Math.round(((e.clientX-r.left)/r.width*W-padL)/xs*last);
+    i=Math.max(0,Math.min(last,i));
+    let cssX=(X(i)/W)*r.width; cssX=Math.max(110,Math.min(r.width-110,cssX));
+    let html="";
+    if(SHOW.base) html+=`<div class="tl"><span><i style="background:${BASECOLOR}"></i>Price increases</span><b>${usd(base[i])}</b></div>`;
+    visSc.forEach(s=>{html+=`<div class="tl"><span><i style="background:${s.color}"></i>${s.label}</span><b>${usd(tot[s.key][i])} <em>+${usd(tot[s.key][i]-base[i])}</em></b></div>`;});
+    tip.style.opacity=1; tip.style.left=cssX+"px"; tip.style.top="6px";
+    tip.innerHTML=`<span class="m">Month ${i+1} · Year ${(i/12).toFixed(1)}</span>${html}`;
+  });
+  svg.querySelector("#hot").addEventListener("mouseleave",()=>tip.style.opacity=0);
+
+  // caption: decompose price increases vs Laundroworks lift
+  const b=base[last], liftV=tot[sk][last]-b, lbl=SC.find(s=>s.key===sk).label;
+  $("chartCaption").innerHTML=`Over <b>${HORIZON} year${HORIZON>1?"s":""}</b>, raising prices alone earns <b>${usd(b)}</b>. Adding Laundroworks (<b>${lbl}</b>) puts <b>${usd(liftV)}</b> on top — that's the value the system creates, beyond what you'd get anyway.`;
+  $("chartTag").textContent="· "+HORIZON+" year"+(HORIZON>1?"s":"");
+  renderLegend();
+}
+function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw)));const n=raw/p;
+  return (n<=1?1:n<=2?2:n<=5?5:10)*p;}
+function shortUsd(v){const a=Math.abs(v);
+  if(a>=1e6)return (v<0?"-$":"$")+(a/1e6).toFixed(a>=1e7?0:1)+"M";
+  if(a>=1e3)return (v<0?"-$":"$")+Math.round(a/1e3)+"k";
+  return (v<0?"-$":"$")+Math.round(a);}
+
+/* ---------- Enterprise Value ---------- */
+let EV_MULT=5, EV_YEARS=10, EV_EXP_USD=150000, EV_EXPG=3, evExpManual=false;
+function ev(){
+  const lift=LIFTS[S.lift], pi=S.pi/100, m=EV_MULT, yrs=EV_YEARS;
+  const startRev=S.rev*12;
+  const startExp=EV_EXP_USD;                        // fixed operating expenses ($)
+  const futureExp=startExp*Math.pow(1+EV_EXPG/100,yrs);  // grown by cost inflation
+  const f=Math.pow(1+pi,yrs);
+  const nothingRev=S.rev*f*12;                      // price increases only
+  const lwRev=S.rev*f*(1+lift)*12;                  // + Laundroworks lift
+  const startEB=startRev-startExp, nothingEB=nothingRev-futureExp, lwEB=lwRev-futureExp;
+  const startEV=startEB*m, nothingEV=nothingEB*m, lwEV=lwEB*m;
+  return {m,yrs,startRev,startExp,futureExp,nothingRev,lwRev,startEB,nothingEB,lwEB,startEV,nothingEV,lwEV,
+    expPct:startRev>0?startExp/startRev*100:0,
+    priceEV:nothingEV-startEV, liftEV:lwEV-nothingEV, totalInc:lwEV-startEV};
+}
+const EVSEG=[
+  {key:"base", label:"Today's value",     color:"#7C8A8C"},
+  {key:"price",label:"From price increases",color:"#0567D5"},
+  {key:"lift", label:"From Laundroworks",  color:"#3790F4"},
+];
+function drawEvChart(d){
+  const W=700,Hc=360,padL=64,padR=18,padT=30,padB=44, xs=W-padL-padR, ys=Hc-padT-padB;
+  const mx=Math.max(d.startEV,d.lwEV)*1.12||1;
+  const Y=v=>padT+(1-v/mx)*ys;
+  const step=niceStep(mx/4);let gl="";
+  for(let v=0;v<=mx+1e-6;v+=step){const y=Y(v).toFixed(1);
+    gl+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#eceff5"/>`
+      +`<text x="${padL-10}" y="${+y+4}" text-anchor="end" font-size="10" fill="#9aa3ad" font-family="Inter">${shortUsd(v)}</text>`;}
+  const bw=110, gap=(xs-2*bw)/3;
+  const x1=padL+gap, x2=padL+gap+bw+gap;
+  // bar 1: today (single segment)
+  let bars=`<rect x="${x1}" y="${Y(d.startEV).toFixed(1)}" width="${bw}" height="${(ys-(Y(d.startEV)-padT)).toFixed(1)}" rx="6" fill="${EVSEG[0].color}" fill-opacity="0.9"/>
+    <text x="${x1+bw/2}" y="${(Y(d.startEV)-10).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--lw-grey)" font-family="Sora">${usd(d.startEV)}</text>
+    <text x="${x1+bw/2}" y="${Hc-22}" text-anchor="middle" font-size="11.5" fill="var(--body-gray)" font-family="Inter">Today</text>`;
+  // bar 2: future, stacked (today base + price + lift)
+  const segs=[["base",d.startEV],["price",d.priceEV],["lift",d.liftEV]];
+  let acc=0;
+  segs.forEach(([k,val],i)=>{
+    if(val<=0)return;
+    const yTop=Y(acc+val), yBot=Y(acc), h=yBot-yTop;
+    const col=EVSEG.find(s=>s.key===k).color;
+    const r=(i===segs.length-1)?6:0;
+    bars+=`<rect x="${x2}" y="${yTop.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="${r}" fill="${col}" fill-opacity="${k==='lift'?0.95:0.88}"/>`;
+    acc+=val;
+  });
+  bars+=`<text x="${x2+bw/2}" y="${(Y(d.lwEV)-10).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--cobalt)" font-family="Sora">${usd(d.lwEV)}</text>
+    <text x="${x2+bw/2}" y="${Hc-22}" text-anchor="middle" font-size="11.5" fill="var(--body-gray)" font-family="Inter">In ${d.yrs} year${d.yrs>1?"s":""}</text>`;
+  $("evChart").innerHTML=gl+bars;
+  // legend
+  $("evLegend").innerHTML=EVSEG.map(s=>`<span class="leg-chip" style="cursor:default"><i style="background:${s.color}"></i>${s.label}</span>`).join("");
+}
+function renderEV(){
+  const d=ev();
+  $("ev_lift").textContent=usd(d.liftEV);
+  $("ev_lift_sub").textContent=`Added to your sale value · ${d.m.toFixed(1)}× multiple`;
+  $("ev_today").textContent=usd(d.startEV);
+  $("ev_today_sub").textContent=`${usd(d.startEB)} EBITDA × ${d.m.toFixed(1)}×`;
+  $("ev_future").textContent=usd(d.lwEV);
+  $("ev_future_sub").textContent=`With Laundroworks (${S.lift})`;
+  $("v_evexp").textContent=Math.round(d.expPct)+"% of rev";
+  document.querySelector("#viewEV .ev-metrics .metric:nth-child(3) .eyebrow").textContent=`Business value in ${d.yrs} yr${d.yrs>1?"s":""}`;
+  $("evChartTag").textContent=`· in ${d.yrs} year${d.yrs>1?"s":""}`;
+  drawEvChart(d);
+  $("evCaption").innerHTML=`Today your business is worth about <b>${usd(d.startEV)}</b>. In ${d.yrs} years it could be worth <b>${usd(d.lwEV)}</b> — <b>${usd(d.priceEV)}</b> of that from raising prices, and <b>${usd(d.liftEV)}</b> created by Laundroworks.`;
+  $("evBreakdown").innerHTML=`
+    <div class="bd-row"><div><div class="lbl">Annual revenue today</div><div class="desc">${usd(S.rev)}/mo × 12</div></div><div class="amt">${usd(d.startRev)}</div></div>
+    <div class="bd-row"><div><div class="lbl">Operating expenses today</div><div class="desc">fixed cost · ${Math.round(d.expPct)}% of revenue</div></div><div class="amt">− ${usd(d.startExp)}</div></div>
+    <div class="bd-row"><div><div class="lbl">EBITDA today</div></div><div class="amt">${usd(d.startEB)}</div></div>
+    <div class="bd-row"><div><div class="lbl">Revenue in ${d.yrs} yr${d.yrs>1?"s":""} (with Laundroworks)</div><div class="desc">price increases + ${S.lift.toLowerCase()} lift</div></div><div class="amt">${usd(d.lwRev)}</div></div>
+    <div class="bd-row"><div><div class="lbl">Operating expenses in ${d.yrs} yr${d.yrs>1?"s":""}</div><div class="desc">grown ${EV_EXPG}%/yr</div></div><div class="amt">− ${usd(d.futureExp)}</div></div>
+    <div class="bd-row"><div><div class="lbl">EBITDA in ${d.yrs} yr${d.yrs>1?"s":""}</div></div><div class="amt">${usd(d.lwEB)}</div></div>
+    <div class="bd-total"><div class="lbl">Enterprise value created</div><div class="amt">${usd(d.totalInc)}</div></div>
+    <p class="hint" style="margin-top:12px">Of which <b>${usd(d.liftEV)}</b> is attributable to Laundroworks, beyond the price increases you'd capture anyway.</p>`;
+}
+
+function buildTable(rows,payback){
+  const milestones=new Set([12,36,60,84,120]);
+  const inv=S.kq*S.kc+S.rq*S.rc+S.inst;
+  const fin=S.finance, rMo=S.apr/100/12, pay=fin?pmt(inv,S.apr,S.term):0;
+  const cumCol=v=>`<td style="font-weight:600;color:${v>=0?'var(--cobalt)':'var(--lw-grey)'}">${usd(v)}</td>`;
+  const netCol=v=>`<td style="color:${v>=0?'var(--ink)':'var(--lw-grey)'}">${v>=0?'':'− '}${usd(Math.abs(v))}</td>`;
+  const heads=fin
+    ? ["Mo","Phase","New rev.","Net monthly gain","Loan payment","Interest","Loan balance","Net cash flow","Cumulative"]
+    : ["Mo","Phase","New rev.","Net monthly gain","Investment","Net cash flow","Cumulative"];
+  $("tblHead").innerHTML="<tr>"+heads.map(h=>`<th>${h}</th>`).join("")+"</tr>";
+  let bal=inv;
+  $("tblBody").innerHTML=rows.map(r=>{
+    const cls=[]; if(milestones.has(r.m))cls.push("milestone"); if(r.m===payback)cls.push("payback");
+    const R = fin ? (r.m<=S.term?pay:0) : (r.m===1?inv:0);
+    const netCF = r.gain - R;
+    const lead=`<td>${r.m}</td><td><span class="phase-tag">${r.phase}</span></td><td>${usd(r.G)}</td><td>${usd(r.gain)}</td>`;
+    let mid;
+    if(fin){
+      const interest = r.m<=S.term ? bal*rMo : 0;
+      bal = Math.max(0, bal - (pay - interest));
+      mid=`<td>${R>0?'− '+usd(R):'—'}</td><td>${interest>0?'− '+usd(interest):'—'}</td><td>${usd(bal)}</td>`;
+    } else {
+      mid=`<td>${R>0?'− '+usd(R):'—'}</td>`;
+    }
+    return `<tr class="${cls.join(' ')}">${lead}${mid}${netCol(netCF)}${cumCol(r.cumCash)}</tr>`;
+  }).join("");
+}
+
+function setRoi(id,gain,inv){
+  const el=$(id);
+  if(inv<=0){ el.textContent="Net of investment"; el.classList.remove("neg"); return; }
+  const r=Math.round(gain/inv*100);                 // % return on the upfront cost
+  if(gain<0){
+    el.classList.add("neg");
+    el.textContent=r+"% return — still recouping";
+  }else{
+    el.classList.remove("neg");
+    el.textContent="+"+r.toLocaleString("en-US")+"% return on investment";
+  }
+}
+
+function render(){
+  const r=model();
+  if(S.finance){
+    const inv=S.kq*S.kc+S.rq*S.rc+S.inst, pay=pmt(inv,S.apr,S.term);
+    let g=0;for(let i=0;i<12;i++)g+=r.rows[i].gain; g/=12;
+    const net=g-pay;
+    $("m_pay_label").textContent="Avg monthly cash flow";
+    $("m_pay").textContent=(net>=0?"+":"")+usd(net)+"/mo";
+    $("m_pay_sub").textContent="Average increase in year one, after the loan payment";
+  } else {
+    $("m_pay_label").textContent="Payback period";
+    $("m_pay").textContent=fmtPay(r.payback);
+    $("m_pay_sub").textContent=r.payback>0?"Until cumulative cash flow turns positive":"Does not pay back within 10 years";
+  }
+  $("m_y1").textContent=usd(r.y1);
+  $("m_y3").textContent=usd(r.y3);
+  $("m_y5").textContent=usd(r.y5);
+  $("m_y10").textContent=usd(r.y10);
+  $("m_inv").textContent=usd(r.totalInv);
+  setRoi("m_y1_sub",r.y1,r.totalInv);
+  setRoi("m_y3_sub",r.y3,r.totalInv);
+  setRoi("m_y5_sub",r.y5,r.totalInv);
+  setRoi("m_y10_sub",r.y10,r.totalInv);
+
+  // breakdown
+  $("breakdown").innerHTML=`
+    <div class="bd-row"><div><div class="lbl">Kiosks</div><div class="desc">${S.kq} × ${usd(S.kc)}</div></div><div class="amt">${usd(S.kq*S.kc)}</div></div>
+    <div class="bd-row"><div><div class="lbl">Card readers</div><div class="desc">${S.rq} × ${usd(S.rc)}</div></div><div class="amt">${usd(S.rq*S.rc)}</div></div>
+    <div class="bd-row"><div><div class="lbl">Installation</div><div class="desc">One-time setup fee</div></div><div class="amt">${usd(S.inst)}</div></div>
+    <div class="bd-total"><div class="lbl">Total upfront investment</div><div class="amt">${usd(r.totalInv)}</div></div>
+    <p class="hint" style="margin-top:12px">Plus ${usd(S.sw)}/mo software — already included in the model above.</p>`;
+
+  drawChart();
+  if(!evExpManual){ EV_EXP_USD=0.5*S.rev*12; $("evexp").value=Math.round(EV_EXP_USD).toLocaleString("en-US"); }
+  renderEV();
+  renderHurrah();
+  renderFinance();
+  if($("tblWrap").classList.contains("open")) buildTable(r.rows,r.payback);
+}
+
+function renderFinance(){
+  $("finFields").hidden=!S.finance;
+  if(!S.finance) return;
+  const inv=S.kq*S.kc+S.rq*S.rc+S.inst;
+  const pay=pmt(inv,S.apr,S.term);
+  const r=model();
+  let g=0;for(let i=0;i<12;i++)g+=r.rows[i].gain; g/=12;     // yr-1 avg monthly operating gain
+  const net=g-pay, totalCost=pay*S.term, interest=totalCost-inv;
+  $("finSummary").innerHTML=`
+    <div class="fr"><span class="l">Monthly payment</span><span class="v">${usd(pay)}/mo · ${S.term} mo</span></div>
+    <div class="fr"><span class="l">Avg monthly cash flow (yr 1)</span><span class="v">~${usd(g)}/mo</span></div>
+    <div class="fr net"><span class="l">Net in your pocket</span><span class="v">${net>=0?"+":""}${usd(net)}/mo</span></div>
+    <p class="note">Total financed cost ${usd(totalCost)} vs ${usd(inv)} cash — ${usd(interest)} in interest, covered many times over by the cash flow above.</p>`;
+}
+
+function renderHurrah(){
+  const r=model(), d=ev();
+  const idx=Math.min(EV_YEARS*12-1, 119);
+  const cash=r.rows[idx].lift;          // cumulative net cash gain over the period
+  const asset=d.liftEV;                 // enterprise value created by Laundroworks
+  const total=cash+asset;
+  $("hr_years").textContent=EV_YEARS;
+  $("hr_cash").textContent=usd(cash);
+  $("hr_asset").textContent=usd(asset);
+  $("hr_total").textContent=usd(total);
+}
+
+/* ---- bind controls ---- */
+function setSlider(el){const min=+el.min,max=+el.max;el.style.setProperty('--p',((el.value-min)/(max-min)*100)+'%');}
+function bindRange(id,key,labelId,fmt){
+  const el=$(id); setSlider(el);
+  el.addEventListener("input",()=>{S[key]=+el.value;setSlider(el);if(labelId)$(labelId).textContent=fmt(+el.value);render();});
+}
+bindRange("rev","rev","v_rev",v=>usd(v));
+bindRange("pi","pi","v_pi",v=>pct(v));
+bindRange("cs","cs","v_cs",v=>pct(v));
+bindRange("pf","pf","v_pf",v=>pct(v,1));
+bindRange("r1","r1","v_r1",v=>usd(v));
+bindRange("r2","r2","v_r2",v=>usd(v));
+bindRange("r3","r3","v_r3",v=>usd(v));
+bindRange("r4","r4","v_r4",v=>usd(v));
+
+function bindNum(id,key){$(id).addEventListener("input",()=>{S[key]=+$(id).value||0;render();});}
+["kq:kq","kc:kc","rq:rq","rc:rc","inst:inst","sw:sw","cc:cc"].forEach(p=>{const[i,k]=p.split(":");bindNum(i,k);});
+
+function bindSeg(id,key,cb){
+  $(id).querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    $(id).querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); S[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v; cb&&cb(b.dataset.v); render();
+  }));
+}
+bindSeg("lift","lift",v=>$("lift_hint").textContent=LIFT_HINT[v]);
+bindSeg("sur","sur");
+bindSeg("cf","cf");
+bindSeg("purchase","purchaseMethod",v=>{S.finance=v==="finance";});
+bindSeg("term","term");
+bindRange("apr","apr","v_apr",v=>v+"%");
+
+// time-horizon slider for the comparison chart
+$("hz").addEventListener("input",()=>{
+  HORIZON=+$("hz").value;setSlider($("hz"));
+  $("hzVal").textContent=HORIZON+" year"+(HORIZON>1?"s":"");
+  drawChart();
+});
+setSlider($("hz"));
+
+// enterprise-value controls
+function bindEv(id,assign,labelId,fmt){
+  const el=$(id);setSlider(el);
+  el.addEventListener("input",()=>{assign(+el.value);setSlider(el);if(labelId)$(labelId).textContent=fmt(+el.value);renderEV();});
+}
+bindEv("evmult",v=>EV_MULT=v,"v_evmult",v=>v.toFixed(1)+"×");
+bindEv("evyears",v=>EV_YEARS=v,"v_evyears",v=>v+" year"+(v>1?"s":""));
+bindEv("evexpg",v=>EV_EXPG=v,"v_evexpg",v=>v+"%/yr");
+$("evexp").addEventListener("input",()=>{
+  commaFmt($("evexp"));
+  evExpManual=true;
+  EV_EXP_USD=+($("evexp").value.replace(/,/g,""))||0;
+  renderEV();
+});
+
+// comma-format the modal revenue field as the user types
+function commaFmt(el){const v=el.value.replace(/[^0-9]/g,"");el.value=v?Number(v).toLocaleString("en-US"):"";}
+$("q_rev").addEventListener("input",()=>commaFmt($("q_rev")));
+
+document.querySelectorAll("[data-acc] .acc-btn").forEach(b=>{
+  b.addEventListener("click",()=>b.closest("[data-acc]").classList.toggle("open"));
+});
+$("tblToggle").addEventListener("click",()=>{
+  const t=$("tblToggle"),w=$("tblWrap");
+  t.classList.toggle("open");w.classList.toggle("open");
+  if(w.classList.contains("open")){const r=model();buildTable(r.rows,r.payback);}
+});
+
+$("reset").addEventListener("click",()=>{
+  S={...BASE};
+  $("rev").value=BASE.rev;$("pi").value=BASE.pi;$("cs").value=BASE.cs;$("pf").value=BASE.pf;
+  $("kq").value=BASE.kq;$("kc").value=BASE.kc;$("rq").value=BASE.rq;$("rc").value=BASE.rc;
+  $("inst").value=BASE.inst;$("sw").value=BASE.sw;$("cc").value=BASE.cc;
+  $("r1").value=BASE.r1;$("r2").value=BASE.r2;$("r3").value=BASE.r3;$("r4").value=BASE.r4;
+  [["v_rev",usd(BASE.rev)],["v_pi",pct(BASE.pi)],["v_cs",pct(BASE.cs)],["v_pf",pct(BASE.pf,1)],
+   ["v_r1",usd(BASE.r1)],["v_r2",usd(BASE.r2)],["v_r3",usd(BASE.r3)],["v_r4",usd(BASE.r4)]]
+   .forEach(([i,t])=>$(i).textContent=t);
+  ["rev","pi","cs","pf","r1","r2","r3","r4"].forEach(i=>setSlider($(i)));
+  setSeg("lift",BASE.lift);setSeg("sur",BASE.sur);setSeg("cf",BASE.cf);
+  $("apr").value=BASE.apr;setSlider($("apr"));$("v_apr").textContent=BASE.apr+"%";
+  setSeg("purchase","cash");setSeg("term",BASE.term);
+  $("lift_hint").textContent=LIFT_HINT[BASE.lift];
+  render();
+});
+function setSeg(id,v){$(id).querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v==String(v)));}
+
+/* ---- welcome modal: 2 questions seed the model ---- */
+function applyRevenue(val){
+  S.rev=val;
+  const el=$("rev");
+  if(val>+el.max) el.max=Math.ceil(val/10000)*10000;   // grow the slider so big stores fit
+  if(val<+el.min) el.value=el.min; else el.value=val;
+  setSlider(el);
+  $("v_rev").textContent=usd(val);                       // label shows the true entered value
+}
+function startCalculator(){
+  const rev=Math.max(0,+($("q_rev").value.replace(/,/g,""))||0);
+  const mach=Math.max(0,Math.round(+$("q_mach").value||0));
+  applyRevenue(rev);
+  S.rq=mach; $("rq").value=mach;                          // machines → card readers
+  render();
+  $("overlay").classList.add("hidden");
+}
+$("q_go").addEventListener("click",startCalculator);
+$("q_skip").addEventListener("click",()=>$("overlay").classList.add("hidden"));
+["q_rev","q_mach"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")startCalculator();}));
+
+render();
+window.addEventListener("resize",()=>drawChart());
+if(!$("overlay").classList.contains("hidden")){ const q=$("q_rev"); q.focus(); q.select(); }
+
+/* ---------- brand assets ---------- */
+const LOCKUP="data:image/jpeg;base64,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";
+$("brandLogo").src=LOCKUP;
+$("footLogo").src=LOCKUP;
+$("modalLogo").src=LOCKUP;
+
+// 8-tooth gear path (trapezoidal teeth)
+function gearPath(cx,cy,rO,rI,teeth){
+  const S=2*Math.PI/teeth;let d="";
+  const pt=(a,r)=>`${(cx+Math.cos(a)*r).toFixed(1)},${(cy+Math.sin(a)*r).toFixed(1)}`;
+  for(let i=0;i<teeth;i++){const b=i*S;
+    d+=(i?"L":"M")+pt(b,rO)+" L"+pt(b+S*0.34,rO)+" L"+pt(b+S*0.5,rI)+" L"+pt(b+S*0.84,rI)+" ";}
+  return d+"Z";
+}
+function holeArc(cx,cy,r){return `M ${cx+r},${cy} A ${r},${r} 0 1 0 ${cx-r},${cy} A ${r},${r} 0 1 0 ${cx+r},${cy} Z`;}
+function filledGear(cx,cy,rO,rI,teeth,fill,op){
+  return `<path d="${gearPath(cx,cy,rO,rI,teeth)} ${holeArc(cx,cy,rO*0.38)}" fill="${fill}" fill-rule="evenodd" opacity="${op}"/>`;}
+function outlineGear(cx,cy,rO,rI,teeth,stroke,sw,op){
+  return `<path d="${gearPath(cx,cy,rO,rI,teeth)}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" opacity="${op}"/>`
+    +`<circle cx="${cx}" cy="${cy}" r="${rO*0.38}" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="${op}"/>`;}
+// radial halftone burst (denser at center, fading out)
+function halftone(cx,cy,rings,gap,baseDot,color){
+  let s="";
+  for(let ring=1;ring<=rings;ring++){
+    const r=ring*gap, count=Math.max(6,Math.round(2*Math.PI*r/(baseDot*2.6))),
+          op=0.5*(1-ring/(rings+1)), dr=Math.max(0.8,baseDot*(1-ring/(rings+2)));
+    for(let k=0;k<count;k++){const a=(k/count)*2*Math.PI+ring*0.35;
+      s+=`<circle cx="${(cx+Math.cos(a)*r).toFixed(1)}" cy="${(cy+Math.sin(a)*r).toFixed(1)}" r="${dr.toFixed(1)}" fill="${color}" opacity="${op.toFixed(2)}"/>`;}
+  }
+  return s;
+}
+// hero decoration: gear cluster + halftone, brand colors on dark grey
+$("heroDeco").innerHTML=
+  halftone(1180,150,9,17,4.4,"#3790F4")
+  + outlineGear(1300,90,86,52,8,"#3790F4",4,0.5)
+  + filledGear(1230,300,60,36,8,"#3790F4",0.16)
+  + filledGear(1372,250,40,24,8,"#EECB3C",0.7)
+  + outlineGear(1110,360,46,28,8,"rgba(255,255,255,.5)",3,0.5);
+
+// modal gear badge: contained blue gear + small yellow gear
+const mg=document.getElementById("modalGear");
+if(mg) mg.innerHTML=filledGear(24,33,20,12,8,"#3790F4",1)+filledGear(46,20,12,7,8,"#EECB3C",1);
+
+// grand-total hurrah decoration
+const hd=document.getElementById("hurrahDeco");
+if(hd) hd.innerHTML=
+  halftone(880,150,8,16,4,"#3790F4")
+  + filledGear(940,210,46,28,8,"#EECB3C",0.55)
+  + outlineGear(820,70,60,36,8,"rgba(255,255,255,.4)",3,0.5)
+  + filledGear(770,230,34,20,8,"#3790F4",0.18);
+</script>
+</body>
+</html>
